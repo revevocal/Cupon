@@ -685,9 +685,206 @@ body {
   color: var(--cream-dim);
   line-height: 1.6;
 }
+
+/* Passcode Lock Screen */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 25%, #1d3c30 0%, #10211a 65%, #0b1712 100%);
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.lock-screen.unlocked {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.lock-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 32px 24px 26px;
+  border-radius: 18px;
+  background: rgba(18, 38, 30, 0.86);
+  border: 1.5px solid rgba(214, 178, 110, 0.48);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.lock-card.shake {
+  animation: lockShake 0.42s ease;
+}
+
+@keyframes lockShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-7px); }
+  80% { transform: translateX(7px); }
+}
+
+.lock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f2da9c 0%, var(--gold) 55%, var(--gold-dark) 100%);
+  color: #4f141b;
+  font-size: 22px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+
+.lock-title {
+  margin: 0;
+  font-family: "Hahmlet", serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cream);
+}
+
+.lock-hint {
+  margin: 8px 0 20px;
+  font-size: 14px;
+  color: var(--gold-bright);
+}
+
+.lock-dots {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.lock-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  background: transparent;
+  transition: background 0.16s ease, transform 0.16s ease;
+}
+
+.lock-dot.filled {
+  background: var(--gold-bright);
+  transform: scale(1.12);
+}
+
+.lock-error {
+  min-height: 20px;
+  margin: 6px 0 14px;
+  font-size: 13px;
+  color: #f3a6ad;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.key-btn {
+  height: 54px;
+  border-radius: 12px;
+  border: 1px solid rgba(214, 178, 110, 0.28);
+  background: rgba(255, 248, 232, 0.06);
+  color: var(--cream);
+  font-family: "Hahmlet", serif;
+  font-size: 21px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.1s ease;
+}
+
+.key-btn:active {
+  background: rgba(214, 178, 110, 0.24);
+  transform: scale(0.95);
+}
+
+.key-btn.key-fn {
+  font-family: "Pretendard", sans-serif;
+  font-size: 14px;
+  color: var(--cream-dim);
+}
+
+/* Copy Button & Toast */
+.modal-actions {
+  flex-wrap: wrap;
+}
+
+.btn-copy {
+  flex: 1 1 100%;
+  background: rgba(214, 178, 110, 0.18);
+  border: 1px solid rgba(214, 178, 110, 0.6);
+  color: var(--gold-bright);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 24px);
+  z-index: 950;
+  max-width: calc(100vw - 36px);
+  padding: 13px 18px;
+  border-radius: 999px;
+  background: #234034;
+  border: 1px solid rgba(236, 208, 149, 0.55);
+  color: var(--cream);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
 </style>
 </head>
 <body>
+
+<div class="lock-screen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-card" id="lockCard">
+    <div class="lock-icon" aria-hidden="true">♥</div>
+    <h2 class="lock-title" id="lockTitle">둘만의 비밀 선물 상자</h2>
+    <p class="lock-hint">힌트: 우리 결혼한 날 (4자리)</p>
+    <div class="lock-dots" aria-label="비밀번호 입력 상태">
+      <span class="lock-dot"></span>
+      <span class="lock-dot"></span>
+      <span class="lock-dot"></span>
+      <span class="lock-dot"></span>
+    </div>
+    <p class="lock-error" id="lockError"></p>
+    <div class="keypad" id="keypad">
+      <button type="button" class="key-btn" data-key="1">1</button>
+      <button type="button" class="key-btn" data-key="2">2</button>
+      <button type="button" class="key-btn" data-key="3">3</button>
+      <button type="button" class="key-btn" data-key="4">4</button>
+      <button type="button" class="key-btn" data-key="5">5</button>
+      <button type="button" class="key-btn" data-key="6">6</button>
+      <button type="button" class="key-btn" data-key="7">7</button>
+      <button type="button" class="key-btn" data-key="8">8</button>
+      <button type="button" class="key-btn" data-key="9">9</button>
+      <button type="button" class="key-btn key-fn" data-key="clear">초기화</button>
+      <button type="button" class="key-btn" data-key="0">0</button>
+      <button type="button" class="key-btn key-fn" data-key="back">지우기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="snow-layer" aria-hidden="true" id="snowLayer"></div>
 
@@ -761,6 +958,7 @@ body {
     <p class="modal-desc" id="modalDesc">쿠폰 설명</p>
     <p class="modal-status" id="modalStatus"></p>
     <div class="modal-actions">
+      <button type="button" class="btn btn-copy" id="modalCopy" style="display:none;">홍중이에게 보낼 문구 복사</button>
       <button type="button" class="btn btn-cancel" id="modalCancel">닫기</button>
       <button type="button" class="btn btn-primary" id="modalConfirm">사용하기</button>
     </div>
@@ -820,18 +1018,152 @@ body {
     }
   ];
 
-  // Lightweight snowfall
+  // Richer winter snowfall
   var snowLayer = document.getElementById("snowLayer");
-  for (var i = 0; i < 18; i++) {
+  for (var i = 0; i < 32; i++) {
     var flake = document.createElement("span");
     flake.className = "flake";
-    var size = (i % 3 === 0 ? 4 : i % 2 === 0 ? 3 : 2) + "px";
+    var size = (i % 4 === 0 ? 5 : i % 3 === 0 ? 4 : i % 2 === 0 ? 3 : 2) + "px";
     flake.style.width = size;
     flake.style.height = size;
-    flake.style.left = ((i * 37 + 11) % 98) + "%";
-    flake.style.animationDuration = (9 + (i % 7) * 2.2) + "s";
-    flake.style.animationDelay = (-i * 1.1) + "s";
+    flake.style.left = ((i * 29 + 7) % 98) + "%";
+    flake.style.opacity = (0.45 + (i % 5) * 0.12).toFixed(2);
+    flake.style.animationDuration = (7.5 + (i % 8) * 1.9) + "s";
+    flake.style.animationDelay = (-i * 0.85) + "s";
     snowLayer.appendChild(flake);
+  }
+
+  // Passcode lock screen (SHA-256 hash check, remembers unlock per phone browser)
+  var TARGET_HASH = "76d418035e506a8f5e70441afdcf32e7c1493e928de3487521292bea3a82c56c";
+  var lockScreen = document.getElementById("lockScreen");
+  var lockCard = document.getElementById("lockCard");
+  var lockError = document.getElementById("lockError");
+  var lockDots = document.querySelectorAll(".lock-dot");
+  var keypad = document.getElementById("keypad");
+  var entered = "";
+
+  function unlockPage(save) {
+    lockScreen.classList.add("unlocked");
+    if (save) {
+      try { localStorage.setItem("xmas26_unlocked", "1"); } catch (e) {}
+    }
+  }
+
+  try {
+    if (localStorage.getItem("xmas26_unlocked") === "1") {
+      unlockPage(false);
+    }
+  } catch (e) {}
+
+  function updateDots() {
+    lockDots.forEach(function (dot, idx) {
+      dot.classList.toggle("filled", idx < entered.length);
+    });
+  }
+
+  function sha256Hex(str) {
+    var enc = new TextEncoder().encode(str);
+    return crypto.subtle.digest("SHA-256", enc).then(function (buf) {
+      return Array.from(new Uint8Array(buf)).map(function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    });
+  }
+
+  function checkPasscode() {
+    var candidate = "xmas26:" + entered;
+    if (window.crypto && crypto.subtle) {
+      sha256Hex(candidate).then(function (hex) {
+        if (hex === TARGET_HASH) {
+          lockError.textContent = "";
+          unlockPage(true);
+        } else {
+          showLockError();
+        }
+      }).catch(showLockError);
+    } else {
+      showLockError();
+    }
+  }
+
+  function showLockError() {
+    lockError.textContent = "힌트: 우리 결혼한 날 4자리예요!";
+    lockCard.classList.remove("shake");
+    void lockCard.offsetWidth;
+    lockCard.classList.add("shake");
+    entered = "";
+    updateDots();
+  }
+
+  keypad.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-key]");
+    if (!btn) return;
+    var key = btn.getAttribute("data-key");
+    if (key === "clear") {
+      entered = "";
+      lockError.textContent = "";
+      updateDots();
+      return;
+    }
+    if (key === "back") {
+      entered = entered.slice(0, -1);
+      lockError.textContent = "";
+      updateDots();
+      return;
+    }
+    if (entered.length < 4) {
+      entered += key;
+      lockError.textContent = "";
+      updateDots();
+      if (entered.length === 4) {
+        setTimeout(checkPasscode, 120);
+      }
+    }
+  });
+
+  // Toast & clipboard helper
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("show");
+    }, 3200);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () {
+        return true;
+      }).catch(function () {
+        return legacyCopy(text);
+      });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildCouponMsg(coupon, dateStr) {
+    return "여보, [" + coupon.title + "] 쿠폰 쓸게요! ❤️\n(사용일: " + dateStr + ")";
   }
 
   // Envelope toggle (session-only so opening feels fresh or persists per view)
@@ -890,6 +1222,7 @@ body {
   var modalStatus = document.getElementById("modalStatus");
   var modalCancel = document.getElementById("modalCancel");
   var modalConfirm = document.getElementById("modalConfirm");
+  var modalCopy = document.getElementById("modalCopy");
 
   var activeCoupon = null;
   var justStampedKey = null;
@@ -945,10 +1278,12 @@ body {
       modalStatus.textContent = usedDate + "에 사용 완료된 쿠폰이에요";
       modalConfirm.textContent = "다시 쓸 수 있게 되돌리기";
       modalConfirm.className = "btn btn-restore";
+      modalCopy.style.display = "block";
     } else {
       modalStatus.textContent = "지금 이 쿠폰에 '사용 완료' 도장을 찍을까요?";
       modalConfirm.textContent = "도장 쾅! 사용하기";
       modalConfirm.className = "btn btn-primary";
+      modalCopy.style.display = "none";
     }
 
     modalBackdrop.classList.add("open");
@@ -959,6 +1294,18 @@ body {
     activeCoupon = null;
   }
 
+  modalCopy.addEventListener("click", function () {
+    if (!activeCoupon) return;
+    var usedDate = getUsedDate(activeCoupon.key) || todayLabel();
+    copyText(buildCouponMsg(activeCoupon, usedDate)).then(function (ok) {
+      if (ok) {
+        showToast("복사됐어요! 카톡에 붙여넣기만 하세요 ❤️");
+      } else {
+        showToast("복사가 막혔어요. 캡처해서 보내 주세요!");
+      }
+    });
+  });
+
   modalCancel.addEventListener("click", closeModal);
   modalBackdrop.addEventListener("click", function (e) {
     if (e.target === modalBackdrop) closeModal();
@@ -966,19 +1313,29 @@ body {
 
   modalConfirm.addEventListener("click", function () {
     if (!activeCoupon) return;
-    var usedDate = getUsedDate(activeCoupon.key);
+    var coupon = activeCoupon;
+    var usedDate = getUsedDate(coupon.key);
     var nextVal = usedDate ? "" : todayLabel();
-    memoryState[activeCoupon.key] = nextVal;
-    justStampedKey = nextVal ? activeCoupon.key : null;
+    memoryState[coupon.key] = nextVal;
+    justStampedKey = nextVal ? coupon.key : null;
     try {
       if (usedDate) {
-        localStorage.removeItem(activeCoupon.key);
+        localStorage.removeItem(coupon.key);
       } else {
-        localStorage.setItem(activeCoupon.key, nextVal);
+        localStorage.setItem(coupon.key, nextVal);
       }
     } catch (e) {}
     closeModal();
     renderCoupons();
+    if (nextVal) {
+      copyText(buildCouponMsg(coupon, nextVal)).then(function (ok) {
+        if (ok) {
+          showToast("도장 쾅! 홍중이에게 보낼 문구도 복사됐어요 ❤️");
+        } else {
+          showToast("도장 쾅! 이 화면을 캡처해서 보내 주세요 ❤️");
+        }
+      });
+    }
   });
 
   renderCoupons();
