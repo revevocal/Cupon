@@ -65,6 +65,16 @@ html, body {
   text-wrap: balance;
 }
 
+.ticket-title, .ticket-desc, .letter-body, .letter-highlight, .letter-sign,
+.modal-card, .copied-preview, .copied-badge, .footer, .coupon-meta-text {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.hero-date {
+  white-space: nowrap;
+}
+
 body {
   position: relative;
   padding: 28px 18px calc(56px + env(safe-area-inset-bottom));
