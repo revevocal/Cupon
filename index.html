@@ -57,6 +57,12 @@ html, body {
   color: var(--cream);
   font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
   overflow-x: hidden;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.modal-desc, .modal-status, .hero-sub, .lock-hint, .footer {
+  text-wrap: balance;
 }
 
 body {
@@ -877,7 +883,8 @@ body {
   margin: 8px 0 0;
   font-size: 13.5px;
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.55;
+  white-space: pre-line;
   color: #1c6b3a;
 }
 
@@ -1348,8 +1355,8 @@ body {
       copiedPreview.textContent = msg;
       copiedPreview.classList.add("show");
       copiedBadge.textContent = ok
-        ? "✅ 복사 완료! 카톡에 붙여넣기만 하세요 ❤️"
-        : "아래 문구를 길게 눌러 복사해서 보내 주세요!";
+        ? "✅ 복사 완료!\n카톡에 붙여넣기만 하세요 ❤️"
+        : "아래 문구를 길게 눌러\n복사해서 보내 주세요!";
       copiedBadge.classList.add("show");
     });
   });
@@ -1386,8 +1393,8 @@ body {
       modalCancel.textContent = "확인";
       copyText(msg).then(function (ok) {
         copiedBadge.textContent = ok
-          ? "✅ 홍중이에게 보낼 문구 복사 완료! 카톡에 붙여넣기만 하세요 ❤️"
-          : "자동 복사가 막혔어요. 아래 문구를 길게 눌러 복사해 주세요!";
+          ? "✅ 홍중이에게 보낼 문구 복사 완료!\n카톡에 붙여넣기만 하세요 ❤️"
+          : "자동 복사가 막혔어요.\n아래 문구를 길게 눌러 복사해 주세요!";
         copiedBadge.classList.add("show");
       });
     } else {
