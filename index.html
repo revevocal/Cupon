@@ -851,6 +851,36 @@ body {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+.copied-preview {
+  display: none;
+  margin: 14px 0 6px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(255, 248, 232, 0.08);
+  border: 1px dashed rgba(236, 208, 149, 0.65);
+  color: var(--cream);
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+  text-align: center;
+}
+
+.copied-preview.show {
+  display: block;
+}
+
+.copied-badge {
+  display: none;
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #a9e5bb;
+}
+
+.copied-badge.show {
+  display: block;
+}
 </style>
 </head>
 <body>
@@ -957,6 +987,8 @@ body {
     <h3 class="modal-title" id="modalTitle">쿠폰 제목</h3>
     <p class="modal-desc" id="modalDesc">쿠폰 설명</p>
     <p class="modal-status" id="modalStatus"></p>
+    <p class="copied-badge" id="copiedBadge">✅ 홍중이에게 보낼 문구 복사 완료!</p>
+    <div class="copied-preview" id="copiedPreview"></div>
     <div class="modal-actions">
       <button type="button" class="btn btn-copy" id="modalCopy" style="display:none;">홍중이에게 보낼 문구 복사</button>
       <button type="button" class="btn btn-cancel" id="modalCancel">닫기</button>
@@ -1223,6 +1255,9 @@ body {
   var modalCancel = document.getElementById("modalCancel");
   var modalConfirm = document.getElementById("modalConfirm");
   var modalCopy = document.getElementById("modalCopy");
+  var copiedBadge = document.getElementById("copiedBadge");
+  var copiedPreview = document.getElementById("copiedPreview");
+  var modalDoneMode = false;
 
   var activeCoupon = null;
   var justStampedKey = null;
@@ -1274,6 +1309,13 @@ body {
     modalTitle.textContent = coupon.title;
     modalDesc.textContent = coupon.desc;
 
+    modalDoneMode = false;
+    copiedBadge.classList.remove("show");
+    copiedPreview.classList.remove("show");
+    copiedPreview.textContent = "";
+    modalCancel.textContent = "닫기";
+    modalConfirm.style.display = "";
+
     if (usedDate) {
       modalStatus.textContent = usedDate + "에 사용 완료된 쿠폰이에요";
       modalConfirm.textContent = "다시 쓸 수 있게 되돌리기";
@@ -1292,17 +1334,20 @@ body {
   function closeModal() {
     modalBackdrop.classList.remove("open");
     activeCoupon = null;
+    modalDoneMode = false;
   }
 
   modalCopy.addEventListener("click", function () {
     if (!activeCoupon) return;
     var usedDate = getUsedDate(activeCoupon.key) || todayLabel();
-    copyText(buildCouponMsg(activeCoupon, usedDate)).then(function (ok) {
-      if (ok) {
-        showToast("복사됐어요! 카톡에 붙여넣기만 하세요 ❤️");
-      } else {
-        showToast("복사가 막혔어요. 캡처해서 보내 주세요!");
-      }
+    var msg = buildCouponMsg(activeCoupon, usedDate);
+    copyText(msg).then(function (ok) {
+      copiedPreview.textContent = msg;
+      copiedPreview.classList.add("show");
+      copiedBadge.textContent = ok
+        ? "✅ 복사 완료! 카톡에 붙여넣기만 하세요 ❤️"
+        : "아래 문구를 길게 눌러 복사해서 보내 주세요!";
+      copiedBadge.classList.add("show");
     });
   });
 
@@ -1325,16 +1370,25 @@ body {
         localStorage.setItem(coupon.key, nextVal);
       }
     } catch (e) {}
-    closeModal();
     renderCoupons();
     if (nextVal) {
-      copyText(buildCouponMsg(coupon, nextVal)).then(function (ok) {
-        if (ok) {
-          showToast("도장 쾅! 홍중이에게 보낼 문구도 복사됐어요 ❤️");
-        } else {
-          showToast("도장 쾅! 이 화면을 캡처해서 보내 주세요 ❤️");
-        }
+      var msg = buildCouponMsg(coupon, nextVal);
+      modalDoneMode = true;
+      modalStatus.textContent = "사용 완료 도장을 쾅 찍었어요!";
+      copiedPreview.textContent = msg;
+      copiedPreview.classList.add("show");
+      modalCopy.style.display = "block";
+      modalCopy.textContent = "문구 다시 복사하기";
+      modalConfirm.style.display = "none";
+      modalCancel.textContent = "확인";
+      copyText(msg).then(function (ok) {
+        copiedBadge.textContent = ok
+          ? "✅ 홍중이에게 보낼 문구 복사 완료! 카톡에 붙여넣기만 하세요 ❤️"
+          : "자동 복사가 막혔어요. 아래 문구를 길게 눌러 복사해 주세요!";
+        copiedBadge.classList.add("show");
       });
+    } else {
+      closeModal();
     }
   });
 
